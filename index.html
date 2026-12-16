@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>สิ่งประดิษฐ์เปลี่ยนโลก</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.2.0/dist/aframe-extras.loaders.min.js"></script>
+  <style>
+    body { margin: 0; font: 1rem system-ui, sans-serif; }
+    .hud { position: fixed; inset: 10px 10px auto; z-index: 3; padding: 10px 14px;
+      border-radius: 12px; color: #fff; background: #1d1a2ceb; pointer-events: none; }
+    .hud h1 { margin: 0 0 6px; font-size: 1.05rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .chip { padding: 2px 9px; border-radius: 999px; font-size: .8rem; background: #ffffff26; }
+    .chip.on { background: #1f9d6b; }
+    .chip.bad { background: #c62828; }
+    #message { margin: 0; font-weight: 700; }
+    #message.warn { color: #ffb4a8; }
+    #message.done { color: #ffe28b; }
+    #step { margin: 4px 0 0; font-size: .85rem; opacity: .85; }
+    #explain { margin: 6px 0 0; padding: 6px 8px; border-radius: 8px; font-size: .85rem;
+      background: #ffffff1a; border-left: 3px solid #ffd166; display: none; }
+    #explain.show { display: block; }
+    .info { position: fixed; left: 12px; right: 12px; bottom: 16px; z-index: 4; display: none;
+      padding: 14px 16px; border-radius: 12px; background: #fdf3d7; color: #3b2a14;
+      border: 3px solid #8a6a3c; box-shadow: 0 6px 18px #0005; }
+    .info.show { display: block; }
+    .info h2 { margin: 0 0 4px; font-size: 1.15rem; }
+    .info .meta { margin: 0 0 6px; font-weight: 700; color: #7a4a12; }
+    .info p { margin: 0; }
+    .info h3 { margin: 10px 0 2px; font-size: .9rem; color: #7a4a12; }
+    .info ul { margin: 0; padding-left: 1.2em; }
+    .info li { margin: 2px 0; }
+    .info { max-height: 60vh; overflow-y: auto; }
+    .info small { display: block; margin-top: 8px; opacity: .7; }
+  </style>
+</head>
+<body>
+  <header class="hud">
+    <h1>สิ่งประดิษฐ์เปลี่ยนโลก</h1>
+    <div class="chips" id="chips"></div>
+    <p id="message" role="status" aria-live="polite">กำลังเปิดกล้อง…</p>
+    <p id="step"></p>
+    <p id="explain"></p>
+  </header>
+
+  <section class="info" id="info" role="dialog" aria-live="polite">
+    <h2 id="info-title"></h2>
+    <p class="meta" id="info-meta"></p>
+    <p id="info-text"></p>
+    <h3 id="info-how-title">⚙️ ทำงานอย่างไร</h3>
+    <p id="info-how"></p>
+    <h3 id="info-facts-title">💡 รู้ไหม?</h3>
+    <ul id="info-facts"></ul>
+    <small>แตะที่ป้ายเพื่อปิด</small>
+  </section>
+
+  <!-- การ์ด 12 ใบใน inventions.mind (ลำดับตอนคอมไพล์):
+       0 เอดิสัน   1 ไส้หลอด   2 กระเปาะแก้ว  3 แบตเตอรี่
+       4 เบลล์     5 ปากพูด    6 หูฟัง        7 สายไฟ
+       8 พี่น้องไรท์ 9 ปีก       10 เครื่องยนต์  11 ใบพัด -->
+  <a-scene mindar-image="imageTargetSrc: assets/inventions.mind; maxTrack: 4; uiScanning: no"
+           color-space="sRGB" renderer="colorManagement: true"
+           vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+
+    <a-assets>
+      <a-asset-item id="edison-model" src="assets/models/edison.glb"></a-asset-item>
+      <a-asset-item id="bulb-base-model" src="assets/models/bulb-base.glb"></a-asset-item>
+      <a-asset-item id="filament-model" src="assets/models/filament.glb"></a-asset-item>
+      <a-asset-item id="glass-model" src="assets/models/glass.glb"></a-asset-item>
+      <a-asset-item id="battery-model" src="assets/models/battery.glb"></a-asset-item>
+      <a-asset-item id="bell-model" src="assets/models/bell.glb"></a-asset-item>
+      <a-asset-item id="phone-base-model" src="assets/models/phone-base.glb"></a-asset-item>
+      <a-asset-item id="mouthpiece-model" src="assets/models/phone-mouthpiece.glb"></a-asset-item>
+      <a-asset-item id="earpiece-model" src="assets/models/phone-earpiece.glb"></a-asset-item>
+      <a-asset-item id="wire-model" src="assets/models/phone-wire.glb"></a-asset-item>
+      <a-asset-item id="wright-model" src="assets/models/wright.glb"></a-asset-item>
+      <a-asset-item id="rail-model" src="assets/models/plane-rail.glb"></a-asset-item>
+      <a-asset-item id="wings-model" src="assets/models/plane-wings.glb"></a-asset-item>
+      <a-asset-item id="engine-model" src="assets/models/plane-engine.glb"></a-asset-item>
+      <a-asset-item id="propeller-model" src="assets/models/plane-propeller.glb"></a-asset-item>
+    </a-assets>
+
+    <a-camera position="0 0 0" look-controls="enabled: false"
+              cursor="fuse: false; rayOrigin: mouse" raycaster="far: 10000; objects: .clickable"></a-camera>
+    <a-light type="ambient" intensity="0.8"></a-light>
+    <a-light type="directional" intensity="1" position="0.5 1 1.5"></a-light>
+
+    <!-- เคล็ดลับ: โมเดลตั้งตรงเมื่อการ์ดอยู่บนจอ/ผนัง
+         ถ้าพิมพ์การ์ดวางราบบนโต๊ะ ให้เปลี่ยน rotation ของ class="stage" เป็น "90 0 0" -->
+
+    <!-- ===================== เอดิสัน  ===================== -->
+    <a-entity id="edison-target" mindar-image-target="targetIndex: 0">
+      <a-entity class="stage" rotation="0 0 0">
+        <a-gltf-model id="edison" class="clickable" cheer src="#edison-model" position="-0.3 -0.42 0.05" scale="0.48 0.48 0.48"></a-gltf-model>
+        <a-entity id="bulb" class="clickable" position="0.18 -0.25 0.05">
+          <a-gltf-model src="#bulb-base-model"></a-gltf-model>
+          <!-- ชิ้นที่ 1 ไส้หลอด -->
+          <a-gltf-model id="part-filament" fade src="#filament-model" visible="false"></a-gltf-model>
+          <!-- ชิ้นที่ 2 กระเปาะแก้ว -->
+          <a-gltf-model id="part-glass" fade src="#glass-model" visible="false"></a-gltf-model>
+          <!-- ชิ้นที่ 3 แบตเตอรี่ -->
+          <a-gltf-model id="part-battery" fade src="#battery-model" visible="false"></a-gltf-model>
+          <!-- เอฟเฟกต์ตอนวางผิดลำดับ -->
+          <a-entity id="fire-edison" fx-fire="size: 0.065" position="0 0.25 0.01" visible="false"></a-entity>
+          <a-entity id="smoke-edison" fx-smoke="size: 0.07" position="0 0.13 0" visible="false"></a-entity>
+          <a-entity id="cross-filament" fx-cross="size: 0.07" position="0 0.2 0.1" visible="false"></a-entity>
+          <a-entity id="cross-glass" fx-cross="size: 0.07" position="0 0.25 0.13" visible="false"></a-entity>
+          <a-entity id="cross-battery" fx-cross="size: 0.07" position="0.15 0.08 0.08" visible="false"></a-entity>
+          <a-entity id="bulb-glow" visible="false">
+            <a-sphere position="0 0.24 0" radius="0.16" material="color: #ffe066; opacity: 0.35; transparent: true; shader: flat"
+                      animation="property: scale; from: 0.95 0.95 0.95; to: 1.08 1.08 1.08; dur: 600; dir: alternate; loop: true"></a-sphere>
+            <a-light type="point" color="#ffd27a" intensity="1.5" distance="1.5" position="0 0.24 0.1"></a-light>
+          </a-entity>
+        </a-entity>
+      </a-entity>
+    </a-entity>
+
+    <!-- ===================== เบลล์ ===================== -->
+    <a-entity id="bell-target" mindar-image-target="targetIndex: 4">
+      <a-entity class="stage" rotation="0 0 0">
+        <a-gltf-model id="bell" class="clickable" cheer src="#bell-model" position="-0.3 -0.42 0.05" scale="0.48 0.48 0.48"></a-gltf-model>
+        <a-entity id="phone" class="clickable" position="0.18 -0.38 0.05" scale="0.45 0.45 0.45">
+          <a-gltf-model src="#phone-base-model"></a-gltf-model>
+          <a-gltf-model id="part-mouthpiece" fade src="#mouthpiece-model" visible="false"></a-gltf-model>
+          <a-gltf-model id="part-earpiece" fade src="#earpiece-model" visible="false"></a-gltf-model>
+          <a-gltf-model id="part-wire" fade src="#wire-model" visible="false"></a-gltf-model>
+          <!-- เอฟเฟกต์ตอนวางผิดลำดับ -->
+          <a-entity id="sparks-bell" fx-sparks="size: 0.25" position="0 0.3 0.25" visible="false"></a-entity>
+          <a-entity id="cross-mouthpiece" fx-cross="size: 0.18" position="-0.25 0.56 0.25" visible="false"></a-entity>
+          <a-entity id="cross-earpiece" fx-cross="size: 0.18" position="0.25 0.5 0.25" visible="false"></a-entity>
+          <a-entity id="cross-wire" fx-cross="size: 0.18" position="0 0.2 0.3" visible="false"></a-entity>
+          <!-- คลื่นเสียงตอนโทรศัพท์ดัง -->
+          <a-entity id="phone-ring" visible="false" position="0.25 0.5 0.25">
+            <a-torus radius="0.12" radius-tubular="0.012" arc="120" rotation="0 0 -60" material="shader: flat; color: #ffcf33"
+                     animation="property: scale; from: 0.8 0.8 0.8; to: 1.3 1.3 1.3; dur: 400; dir: alternate; loop: true"></a-torus>
+            <a-torus radius="0.2" radius-tubular="0.012" arc="120" rotation="0 0 -60" material="shader: flat; color: #ffcf33"
+                     animation="property: scale; from: 1.2 1.2 1.2; to: 0.85 0.85 0.85; dur: 400; dir: alternate; loop: true"></a-torus>
+          </a-entity>
+        </a-entity>
+      </a-entity>
+    </a-entity>
+
+    <!-- ===================== พี่น้องไรท์ ===================== -->
+    <a-entity id="wright-target" mindar-image-target="targetIndex: 8">
+      <a-entity class="stage" rotation="0 0 0">
+        <a-gltf-model id="wright" class="clickable" cheer src="#wright-model" position="-0.3 -0.42 0.05" scale="0.4 0.4 0.4"></a-gltf-model>
+        <a-entity position="0.2 -0.3 0.1" rotation="10 -30 0" scale="0.26 0.26 0.26">
+          <a-gltf-model src="#rail-model"></a-gltf-model>
+          <a-entity id="plane" class="clickable">
+            <a-gltf-model id="part-wings" fade src="#wings-model" visible="false"></a-gltf-model>
+            <a-gltf-model id="part-engine" fade src="#engine-model" visible="false"></a-gltf-model>
+            <!-- เอฟเฟกต์ตอนวางผิดลำดับ -->
+            <a-entity id="smoke-wright" fx-smoke="size: 0.45" position="0 0.4 0" visible="false"></a-entity>
+            <a-entity id="cross-wings" fx-cross="size: 0.35" position="0 0.3 0.7" visible="false"></a-entity>
+            <a-entity id="cross-engine" fx-cross="size: 0.35" position="0 0.3 0.15" visible="false"></a-entity>
+            <a-entity id="cross-propeller" fx-cross="size: 0.35" position="0.25 0.34 0" visible="false"></a-entity>
+            <a-entity id="part-propeller" visible="false">
+              <a-gltf-model class="prop" fade src="#propeller-model" position="-0.25 0.34 -0.17"></a-gltf-model>
+              <a-gltf-model class="prop" fade src="#propeller-model" position="0.25 0.34 -0.17"></a-gltf-model>
+            </a-entity>
+          </a-entity>
+        </a-entity>
+      </a-entity>
+    </a-entity>
+
+    <!-- ===================== การ์ดชิ้นส่วน: วงแหวนเขียว = จับได้, แดง = ผิด ===================== -->
+    <a-entity id="filament-target" mindar-image-target="targetIndex: 1"><a-ring id="ring-filament" radius-inner="0.4" radius-outer="0.46" position="0 0 0.01" material="shader: flat; color: #1f9d6b; side: double"></a-ring></a-entity>
+    <a-entity id="glass-target" mindar-image-target="targetIndex: 2"><a-ring id="ring-glass" radius-inner="0.4" radius-outer="0.46" position="0 0 0.01" material="shader: flat; color: #1f9d6b; side: double"></a-ring></a-entity>
+    <a-entity id="battery-target" mindar-image-target="targetIndex: 3"><a-ring id="ring-battery" radius-inner="0.4" radius-outer="0.46" position="0 0 0.01" material="shader: flat; color: #1f9d6b; side: double"></a-ring></a-entity>
+    <a-entity id="mouthpiece-target" mindar-image-target="targetIndex: 5"><a-ring id="ring-mouthpiece" radius-inner="0.4" radius-outer="0.46" position="0 0 0.01" material="shader: flat; color: #1f9d6b; side: double"></a-ring></a-entity>
+    <a-entity id="earpiece-target" mindar-image-target="targetIndex: 6"><a-ring id="ring-earpiece" radius-inner="0.4" radius-outer="0.46" position="0 0 0.01" material="shader: flat; color: #1f9d6b; side: double"></a-ring></a-entity>
+    <a-entity id="wire-target" mindar-image-target="targetIndex: 7"><a-ring id="ring-wire" radius-inner="0.4" radius-outer="0.46" position="0 0 0.01" material="shader: flat; color: #1f9d6b; side: double"></a-ring></a-entity>
+    <a-entity id="wings-target" mindar-image-target="targetIndex: 9"><a-ring id="ring-wings" radius-inner="0.4" radius-outer="0.46" position="0 0 0.01" material="shader: flat; color: #1f9d6b; side: double"></a-ring></a-entity>
+    <a-entity id="engine-target" mindar-image-target="targetIndex: 10"><a-ring id="ring-engine" radius-inner="0.4" radius-outer="0.46" position="0 0 0.01" material="shader: flat; color: #1f9d6b; side: double"></a-ring></a-entity>
+    <a-entity id="propeller-target" mindar-image-target="targetIndex: 11"><a-ring id="ring-propeller" radius-inner="0.4" radius-outer="0.46" position="0 0 0.01" material="shader: flat; color: #1f9d6b; side: double"></a-ring></a-entity>
+  </a-scene>
+
+  <script src="js/logic.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
